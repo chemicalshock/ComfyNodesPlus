@@ -1,3 +1,9 @@
-from .random_resolution.CNP_random_resolution import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
+from .node import CNPRandomResolutionNode
 
-__all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]
+NODE_CLASS_MAPPINGS = {
+    "CNPRandomResolutionNode": CNPRandomResolutionNode
+}
+
+NODE_DISPLAY_NAME_MAPPINGS = {
+    "CNPRandomResolutionNode": "CNP Random Resolution"
+}
