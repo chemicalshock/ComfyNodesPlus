@@ -73,7 +73,7 @@ class CNPRandomResolutionNode:
     RETURN_TYPES = ("INT", "INT", "STRING")
     RETURN_NAMES = ("width", "height", "resolution")
     FUNCTION = "generate"
-    CATEGORY = "ShockNodes/Utils"
+    CATEGORY = "ComfyNodesPlus/Utils"
 
     def generate(
         self,
