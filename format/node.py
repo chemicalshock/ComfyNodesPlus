@@ -1,5 +1,3 @@
-WEB_DIRECTORY = "./js"
-
 import re
 from typing import Any, List
 

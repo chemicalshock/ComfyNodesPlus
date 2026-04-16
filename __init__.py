@@ -1,5 +1,7 @@
 # ComfyNodesPlus/__init__.py
 
+WEB_DIRECTORY = "./js"
+
 from .random_resolution import NODE_CLASS_MAPPINGS as RR_CLASSES
 from .random_resolution import NODE_DISPLAY_NAME_MAPPINGS as RR_NAMES
 
