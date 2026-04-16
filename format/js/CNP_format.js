@@ -9,7 +9,7 @@
 // -----------------------------------------------------------------------
 
 
-import { app } from "../../scripts/app.js";
+import { app } from "../../../scripts/app.js";
 
 const NODE_NAME = "CNP Format";
 const PREFIX = "arg_";
