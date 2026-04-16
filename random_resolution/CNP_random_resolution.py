@@ -1,8 +1,8 @@
 # -----------------------------------------------------------------------
 #
-# !/file random_resolution.py
-# !/brief Generate random image resolutions based on a base unit and various modes.
-# !/author Colin J.D. Stewart
+# !\file CNP_random_resolution.py
+# !\brief Generate random image resolutions based on a base unit and various modes.
+# !\author Colin J.D. Stewart
 #
 # Copyright (c) 2026 Colin J.D. Stewart. All rights reserved.
 #
@@ -10,7 +10,7 @@
 
 import random
 
-class RandomResolutionNode:
+class CNPRandomResolutionNode:
     """
     Generate image width/height from multiples of a base unit.
     Supports fixed, fully random, and ratio-based random modes.
@@ -262,9 +262,9 @@ class RandomResolutionNode:
 
 
 NODE_CLASS_MAPPINGS = {
-    "RandomResolutionNode": RandomResolutionNode
+    "CNPRandomResolutionNode": CNPRandomResolutionNode
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "RandomResolutionNode": "Random Resolution"
+    "CNPRandomResolutionNode": "CNP Random Resolution"
 }
