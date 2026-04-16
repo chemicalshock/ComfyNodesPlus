@@ -11,48 +11,52 @@
 
 import { app } from "../../../scripts/app.js";
 
-const NODE_NAME = "CNP Format";
 const PREFIX = "arg_";
+const NODE_CLASS = "CNPFormat";
 
 function getDynamicInputs(node) {
-    return node.inputs.filter((input) => input.name && input.name.startsWith(PREFIX));
+    return (node.inputs || []).filter((input) => input?.name?.startsWith(PREFIX));
 }
 
-function getTrailingIndex(node) {
-    const inputs = getDynamicInputs(node);
-    if (inputs.length === 0) {
+function getNextIndex(node) {
+    const dynamicInputs = getDynamicInputs(node);
+    if (!dynamicInputs.length) {
         return 1;
     }
 
-    const last = inputs[inputs.length - 1];
-    const parts = last.name.split("_");
-    const index = Number(parts[1]);
-    return Number.isFinite(index) ? index + 1 : inputs.length + 1;
+    const last = dynamicInputs[dynamicInputs.length - 1];
+    const match = /^(?:arg_)(\d+)$/.exec(last.name || "");
+    return match ? Number(match[1]) + 1 : (dynamicInputs.length + 1);
+}
+
+function hasLink(input) {
+    return input && input.link != null;
 }
 
 function ensureTrailingEmptyInput(node) {
     const dynamicInputs = getDynamicInputs(node);
-    if (dynamicInputs.length === 0) {
+
+    if (!dynamicInputs.length) {
         node.addInput(`${PREFIX}1`, "*");
         return;
     }
 
     const last = dynamicInputs[dynamicInputs.length - 1];
-    const lastHasLink = !!last.link;
-
-    if (lastHasLink) {
-        node.addInput(`${PREFIX}${getTrailingIndex(node)}`, "*");
+    if (hasLink(last)) {
+        node.addInput(`${PREFIX}${getNextIndex(node)}`, "*");
     }
 }
 
 function pruneUnusedInputs(node) {
     const dynamicInputs = getDynamicInputs(node);
-    for (let i = dynamicInputs.length - 2; i >= 0; i -= 1) {
-        const input = dynamicInputs[i];
-        if (!input.link) {
-            const idx = node.inputs.indexOf(input);
-            if (idx >= 0) {
-                node.removeInput(idx);
+    const removable = dynamicInputs.slice(0, -1);
+
+    for (let i = removable.length - 1; i >= 0; i -= 1) {
+        const input = removable[i];
+        if (!hasLink(input)) {
+            const index = node.inputs.indexOf(input);
+            if (index >= 0) {
+                node.removeInput(index);
             }
         }
     }
@@ -62,29 +66,36 @@ function refreshDynamicInputs(node) {
     pruneUnusedInputs(node);
     ensureTrailingEmptyInput(node);
     node.setDirtyCanvas(true, true);
+    app.graph.setDirtyCanvas(true, true);
 }
 
 app.registerExtension({
     name: "ComfyNodesPlus.CNPFormat",
-    async nodeCreated(node) {
-        if (node.constructor.type !== NODE_NAME) {
+
+    async beforeRegisterNodeDef(nodeType, nodeData) {
+        if (nodeData?.name !== NODE_CLASS && nodeType?.comfyClass !== NODE_CLASS && nodeType?.ComfyClass !== NODE_CLASS) {
             return;
         }
 
-        const originalOnConnectionsChange = node.onConnectionsChange?.bind(node);
-        node.onConnectionsChange = function (...args) {
-            const result = originalOnConnectionsChange ? originalOnConnectionsChange(...args) : undefined;
+        const onNodeCreated = nodeType.prototype.onNodeCreated;
+        nodeType.prototype.onNodeCreated = function () {
+            const result = onNodeCreated?.apply(this, arguments);
             refreshDynamicInputs(this);
             return result;
         };
 
-        const originalConfigure = node.onConfigure?.bind(node);
-        node.onConfigure = function (...args) {
-            const result = originalConfigure ? originalConfigure(...args) : undefined;
+        const onConnectionsChange = nodeType.prototype.onConnectionsChange;
+        nodeType.prototype.onConnectionsChange = function () {
+            const result = onConnectionsChange?.apply(this, arguments);
             refreshDynamicInputs(this);
             return result;
         };
 
-        refreshDynamicInputs(node);
+        const onConfigure = nodeType.prototype.onConfigure;
+        nodeType.prototype.onConfigure = function () {
+            const result = onConfigure?.apply(this, arguments);
+            refreshDynamicInputs(this);
+            return result;
+        };
     },
 });
